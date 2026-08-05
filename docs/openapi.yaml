@@ -1,0 +1,214 @@
+openapi: 3.0.3
+info:
+  title: Books API (Teaching Demo)
+  description: |
+    Small REST API used to teach students:
+
+    - Node.js folder structure
+    - REST design (resources, verbs, status codes)
+    - API versioning (`/api/v1`)
+    - OpenAPI / Swagger documentation
+    - Automated API testing
+
+    No authentication — intentionally simple.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local teaching server
+
+tags:
+  - name: Books
+    description: Manage books (CRUD)
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Health check
+      responses:
+        "200":
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: v1
+
+  /api/v1/books:
+    get:
+      tags: [Books]
+      summary: List all books
+      responses:
+        "200":
+          description: Array of books
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessBooks"
+
+    post:
+      tags: [Books]
+      summary: Create a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+            example:
+              title: Atomic Habits
+              author: James Clear
+              year: 2018
+      responses:
+        "201":
+          description: Book created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessBook"
+        "400":
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+
+    get:
+      tags: [Books]
+      summary: Get one book by id
+      responses:
+        "200":
+          description: Book found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessBook"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      tags: [Books]
+      summary: Update a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookUpdate"
+            example:
+              title: Clean Code (Updated)
+      responses:
+        "200":
+          description: Book updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessBook"
+        "400":
+          description: Validation failed
+        "404":
+          description: Book not found
+
+    delete:
+      tags: [Books]
+      summary: Delete a book
+      responses:
+        "204":
+          description: Deleted (no body)
+        "404":
+          description: Book not found
+
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Clean Code
+        author:
+          type: string
+          example: Robert C. Martin
+        year:
+          type: integer
+          example: 2008
+
+    BookInput:
+      type: object
+      required: [title, author, year]
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        year:
+          type: integer
+
+    BookUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        year:
+          type: integer
+
+    SuccessBook:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: "#/components/schemas/Book"
+
+    SuccessBooks:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: string
